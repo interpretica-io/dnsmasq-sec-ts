@@ -63,9 +63,24 @@ building the fix branch flips them to FAILED, which is the regression signal.
   Built by `tools/build-arch.sh`; skips if the cross toolchain / qemu are
   absent.
 
-**Run status: GREEN 23/23** on lasirena (prologue + dns_basic + 8 dns_fuzz +
-dns_tcp_fuzz + dns_resp_fuzz + 7 ecs-align arch-reality + 1 startup-align arch-reality +
-epilogues).
+**Run status: GREEN 29/29** on lasirena (DNS: prologue + dns_basic + 8 dns_fuzz
++ dns_tcp_fuzz + dns_resp_fuzz + 7 ecs-align arch-reality + 1 startup-align
+arch-reality; DHCP: dhcp_fuzz; TFTP: tftp_fuzz; + group epilogues).
+
+- `dhcp/dhcp_fuzz.c` fuzzes the DHCPv4 request parser (rfc2131.c) with 600
+  corner-case BOOTP/DHCP packets (option length over/under-runs, option
+  overload, duplicate and absurd-length options, bad magic cookie, relay-agent
+  sub-option soup, truncation).  The daemon runs as root (DHCP needs a raw
+  packet socket) on one end of a veth pair; packets come from a private netns
+  so they reach the parser.  Clean — the parser held.
+- `tftp/tftp_fuzz.c` fuzzes the TFTP request parser (tftp.c) with 400
+  corner-case RRQ/WRQ packets (unterminated filenames, directory traversal,
+  long names, bad opcodes, malformed blksize/tsize/timeout options, garbage
+  modes, embedded NULs, truncation).  Same netns/root bring-up.  Clean.
+
+Published: suite at `interpretica-io/dnsmasq-sec-ts` (public).  The two fixes
+live at `interpretica-io/dnsmasq` branch `fix/alignment-f1-f2`, PR #1 (the
+org's `dnsmasq-ts` name was already taken by a colleague's private suite).
 
 - `dns/dns_tcp_fuzz.c` fuzzes the DNS-over-TCP path: the same corner-case
   message generator wrapped in a 2-byte length prefix, with the framing itself
