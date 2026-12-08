@@ -1,0 +1,46 @@
+<?xml version="1.0" ?>
+<package version="1.0">
+    <description>TFTP request-parsing fuzz</description>
+
+    <!-- @page dnsmasq-ts-tftp TFTP Group
+          @objective Drive the real dnsmasq TFTP server (tftp.c) with
+          corner-case RRQ/WRQ packets and watch the sanitiser-instrumented
+          daemon for memory errors.  The daemon runs as root (port 69 is
+          privileged) bound to one end of a veth pair; the packets are fired
+          from the other end, in a private network namespace.
+    -->
+
+    <author mailto="maxim.menshikov@interpretica.io" />
+
+    <session track_conf="silent">
+        <prologue>
+            <script name="prologue">
+                <objective>TFTP group prologue. @md</objective>
+            </script>
+        </prologue>
+
+        <epilogue>
+            <script name="epilogue">
+                <objective>TFTP group epilogue. @md</objective>
+            </script>
+        </epilogue>
+
+        <run>
+            <script name="tftp_fuzz">
+                <objective>
+                    Fire a deterministic stream of corner-case TFTP requests
+                    (unterminated filenames, directory traversal, very long
+                    names, bad opcodes, malformed blksize/tsize/timeout
+                    options, garbage modes, embedded NULs, truncation, WRQ) at
+                    the real daemon under ASan; a new sanitiser report or a
+                    death is a finding.  Skips when the netns/veth cannot be
+                    set up.
+                    @md
+                </objective>
+            </script>
+            <arg name="count">
+                <value>400</value>
+            </arg>
+        </run>
+    </session>
+</package>

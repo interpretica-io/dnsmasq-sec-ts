@@ -1,0 +1,4 @@
+# External repositories pinned by the Test Environment Builder.
+# Commit this file: it makes the build reproducible.
+# Run dispatcher.sh --update-external to move the records on.
+tsf_dummy https://github.com/interpretica-io/tsf-dummy.git v1.1.0 006ae33ef317f8191ca1a1c5756ae39e1951c783

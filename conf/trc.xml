@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<trc_db unknown_exp_status="passed_ok">
+  <test name="dnsmasq-ts" type="package">
+    <objective>dnsmasq Test Suite</objective>
+    <notes />
+    <iter result="PASSED">
+      <notes />
+      <test name="prologue" type="script">
+        <objective>Test suite prologue</objective>
+        <notes />
+        <iter result="PASSED"><notes /></iter>
+      </test>
+
+      <test name="dns" type="package">
+        <objective>DNS functional and traffic-generation tests</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="prologue" type="script">
+            <objective>DNS group prologue</objective>
+            <notes /><iter result="PASSED"><notes /></iter>
+          </test>
+          <test name="dns_basic" type="script">
+            <objective>Functional smoke: known-good A query resolves</objective>
+            <notes /><iter result="PASSED"><notes /></iter>
+          </test>
+          <test name="dns_fuzz" type="script">
+            <objective>Corner-case DNS traffic generation under ASan</objective>
+            <notes />
+            <iter result="PASSED"><arg name="family">random</arg><notes /></iter>
+            <iter result="PASSED"><arg name="family">query</arg><notes /></iter>
+            <iter result="PASSED"><arg name="family">labels</arg><notes /></iter>
+            <iter result="PASSED"><arg name="family">compression</arg><notes /></iter>
+            <iter result="PASSED"><arg name="family">header-lies</arg><notes /></iter>
+            <iter result="PASSED"><arg name="family">edns</arg><notes /></iter>
+            <iter result="PASSED"><arg name="family">multi-question</arg><notes /></iter>
+            <iter result="PASSED"><arg name="family">truncated</arg><notes /></iter>
+          </test>
+          <test name="dns_tcp_fuzz" type="script">
+            <objective>DNS-over-TCP framing corner-case fuzz under ASan</objective>
+            <notes /><iter result="PASSED"><notes /></iter>
+          </test>
+          <test name="dns_resp_fuzz" type="script">
+            <objective>Answer-path fuzz via a controlled mutating upstream</objective>
+            <notes /><iter result="PASSED"><notes /></iter>
+          </test>
+          <test name="dns_arch_reality" type="script">
+            <objective>Arch-true reality proof for the alignment findings</objective>
+            <notes>Positive regression: reproducing the crash on the
+              strict-arch trap build is the expected PASSED outcome (the proof
+              the alignment bug is a real fault on that target). When dnsmasq
+              is fixed the trap build stops faulting and these flip to FAILED,
+              which is the signal to revisit the finding. On a host without the
+              cross toolchain / qemu for an arch, that iteration SKIPs.</notes>
+            <iter result="PASSED"><arg name="finding">ecs-align</arg><arg name="arch">mips</arg><notes /></iter>
+            <iter result="PASSED"><arg name="finding">ecs-align</arg><arg name="arch">mipsel</arg><notes /></iter>
+            <iter result="PASSED"><arg name="finding">ecs-align</arg><arg name="arch">arm</arg><notes /></iter>
+            <iter result="PASSED"><arg name="finding">ecs-align</arg><arg name="arch">mips64</arg><notes /></iter>
+            <iter result="PASSED"><arg name="finding">ecs-align</arg><arg name="arch">mips64el</arg><notes /></iter>
+            <iter result="PASSED"><arg name="finding">ecs-align</arg><arg name="arch">aarch64</arg><notes /></iter>
+            <iter result="PASSED"><arg name="finding">ecs-align</arg><arg name="arch">sparc64</arg><notes /></iter>
+            <iter result="PASSED"><arg name="finding">startup-align</arg><arg name="arch">mips64</arg><notes /></iter>
+          </test>
+          <test name="epilogue" type="script">
+            <objective>DNS group epilogue</objective>
+            <notes /><iter result="PASSED"><notes /></iter>
+          </test>
+        </iter>
+      </test>
+
+      <test name="dhcp" type="package">
+        <objective>DHCPv4 request-parsing fuzz</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="prologue" type="script">
+            <objective>DHCP group prologue</objective>
+            <notes /><iter result="PASSED"><notes /></iter>
+          </test>
+          <test name="dhcp_fuzz" type="script">
+            <objective>Corner-case DHCPv4 packet fuzz under ASan</objective>
+            <notes>Skips when the netns/veth cannot be set up (no sudo or
+              iproute2 on the agent).</notes>
+            <iter result="PASSED"><notes /></iter>
+          </test>
+          <test name="epilogue" type="script">
+            <objective>DHCP group epilogue</objective>
+            <notes /><iter result="PASSED"><notes /></iter>
+          </test>
+        </iter>
+      </test>
+
+      <test name="tftp" type="package">
+        <objective>TFTP request-parsing fuzz</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="prologue" type="script">
+            <objective>TFTP group prologue</objective>
+            <notes /><iter result="PASSED"><notes /></iter>
+          </test>
+          <test name="tftp_fuzz" type="script">
+            <objective>Corner-case TFTP request fuzz under ASan</objective>
+            <notes>Skips when the netns/veth cannot be set up (no sudo or
+              iproute2 on the agent).</notes>
+            <iter result="PASSED"><notes /></iter>
+          </test>
+          <test name="epilogue" type="script">
+            <objective>TFTP group epilogue</objective>
+            <notes /><iter result="PASSED"><notes /></iter>
+          </test>
+        </iter>
+      </test>
+
+      <test name="epilogue" type="script">
+        <objective>Test suite epilogue</objective>
+        <notes /><iter result="PASSED"><notes /></iter>
+      </test>
+    </iter>
+  </test>
+</trc_db>

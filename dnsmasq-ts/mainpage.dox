@@ -1,0 +1,6 @@
+/** @mainpage dnsmasq-ts
+
+Functional and security test suite for the OpenWrt dnsmasq web server.
+See README.md for the design and the slow-body DoS regression.
+
+*/

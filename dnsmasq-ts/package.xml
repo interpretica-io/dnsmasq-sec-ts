@@ -1,0 +1,55 @@
+<?xml version="1.0" ?>
+<package version="1.0">
+    <description>dnsmasq Test Suite</description>
+
+    <!-- @page dnsmasq-ts dnsmasq Test Suite
+          @objective Honest functional and traffic-generation test suite for
+          the OpenWrt dnsmasq (2.93 + OpenWrt patches), driving the real daemon
+          over the wire.  Tests are designed from the DNS/DHCP/TFTP protocol
+          edges and generate traffic of all types with randomised fields using
+          TE's own TAD template iterators and random generators; the daemon
+          runs under ASan+UBSan so a memory error committed while parsing is
+          reported.
+
+          @par Test Groups:
+          - @ref dnsmasq-ts-dns - DNS over TAD (functional smoke, growing fuzz)
+    -->
+
+    <author mailto="maxim.menshikov@interpretica.io" />
+
+    <session track_conf="silent">
+        <!-- @page dnsmasq-ts-prologue Test Suite Prologue
+              @objective Build the dnsmasq-asan binary once for all groups.
+        -->
+        <prologue>
+            <script name="prologue">
+                <objective>
+                    Build the dnsmasq binary under test (OpenWrt dnsmasq 2.93 +
+                    patches, ASan+UBSan+DNSSEC) on the Test Agent.
+                    @md
+                </objective>
+            </script>
+        </prologue>
+
+        <!-- @page dnsmasq-ts-epilogue Test Suite Epilogue
+              @objective Finalize test execution.
+        -->
+        <epilogue>
+            <script name="epilogue">
+                <objective>Finalize test execution. @md</objective>
+            </script>
+        </epilogue>
+
+        <run>
+            <package name="dns" />
+        </run>
+
+        <run>
+            <package name="dhcp" />
+        </run>
+
+        <run>
+            <package name="tftp" />
+        </run>
+    </session>
+</package>

@@ -1,0 +1,139 @@
+<?xml version="1.0" ?>
+<package version="1.0">
+    <description>DNS functional and traffic-generation tests</description>
+
+    <!-- @page dnsmasq-ts-dns DNS Group
+          @objective Drive the real dnsmasq over the wire: a functional smoke
+          that a known-good query resolves correctly, then (growing) tests that
+          generate DNS traffic of all types with randomised fields using TE's
+          own TAD template iterators and random generators, and watch the
+          sanitiser-instrumented daemon for memory errors.
+    -->
+
+    <author mailto="maxim.menshikov@interpretica.io" />
+
+    <session track_conf="silent">
+        <prologue>
+            <script name="prologue">
+                <objective>DNS group prologue. @md</objective>
+            </script>
+        </prologue>
+
+        <epilogue>
+            <script name="epilogue">
+                <objective>DNS group epilogue. @md</objective>
+            </script>
+        </epilogue>
+
+        <run>
+            <script name="dns_basic">
+                <objective>
+                    Functional smoke: a known-good A query against the real
+                    daemon resolves correctly and the daemon stays alive.
+                    @md
+                </objective>
+            </script>
+        </run>
+
+        <run>
+            <script name="dns_fuzz">
+                <objective>
+                    Generate a deterministic stream of one corner-case family
+                    of DNS messages and fire it at the real daemon under ASan;
+                    a sanitiser report or a death is a finding.
+                    @md
+                </objective>
+            </script>
+            <arg name="family">
+                <value>random</value>
+                <value>query</value>
+                <value>labels</value>
+                <value>compression</value>
+                <value>header-lies</value>
+                <value>edns</value>
+                <value>multi-question</value>
+                <value>truncated</value>
+            </arg>
+            <arg name="count">
+                <value>1500</value>
+            </arg>
+        </run>
+
+        <run>
+            <script name="dns_tcp_fuzz">
+                <objective>
+                    Drive the DNS-over-TCP path (2-byte length-prefix framing)
+                    with corner-case framing (honest, over/under-stated, zero,
+                    0xffff, split, pipelined) on top of the corner-case message
+                    generator; a sanitiser report or a death is a finding.
+                    @md
+                </objective>
+            </script>
+            <arg name="count">
+                <value>600</value>
+            </arg>
+        </run>
+
+        <run>
+            <script name="dns_resp_fuzz">
+                <objective>
+                    Fuzz the answer-parsing path (rfc1035.c) via a controlled
+                    upstream: for each forwarded query, reply with a mutated
+                    response (bad compression pointers, lying RDLENGTH/ANCOUNT,
+                    embedded-name pointers, truncation). A sanitiser report or a
+                    death is a finding.
+                    @md
+                </objective>
+            </script>
+            <arg name="count">
+                <value>400</value>
+            </arg>
+        </run>
+
+        <!-- ecs-align (remote ECS crash) reproduces on every main OpenWrt arch, both
+             widths; one iteration per arch. -->
+        <run>
+            <script name="dns_arch_reality">
+                <objective>
+                    Architecture-true proof that ecs-align is a real remote crash:
+                    the same source, cross-built for each main OpenWrt arch
+                    with the alignment check trapped, run under qemu, is
+                    crashed by a crafted EDNS client-subnet query. Skips if the
+                    cross toolchain / qemu for the arch are absent.
+                    @md
+                </objective>
+            </script>
+            <arg name="finding">
+                <value>ecs-align</value>
+            </arg>
+            <arg name="arch">
+                <value>mips</value>
+                <value>mipsel</value>
+                <value>arm</value>
+                <value>mips64</value>
+                <value>mips64el</value>
+                <value>aarch64</value>
+                <value>sparc64</value>
+            </arg>
+        </run>
+
+        <!-- startup-align (startup, 64-bit, address-layout-dependent) reproduces reliably
+             on mips64. -->
+        <run>
+            <script name="dns_arch_reality">
+                <objective>
+                    Architecture-true proof that startup-align is a real fault: the
+                    strict-arch trap build crashes at startup during local
+                    address enumeration.
+                    @md
+                </objective>
+            </script>
+            <arg name="finding">
+                <value>startup-align</value>
+            </arg>
+            <arg name="arch">
+                <value>mips64</value>
+            </arg>
+        </run>
+    </session>
+</package>
